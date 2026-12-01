@@ -1,3 +1,4 @@
-companyName,issueEndDate,issuePrice,issueSize,issueStartDate,orderEndDate,orderStartDate,segment,series,status,symbol,category,noOfSharesOffered,noOfTime,noOfsharesBid,srNo,fetch_timestamp
-Foodlink F&B Holdings (India) Limited,30-Nov-2026,Rs.181 to Rs.191,10474048,26-Nov-2026,2026-11-30 00:00:00,2026-11-26 00:00:00,Equity,EQ,Active,FOODLINK,Total,1.0474048E7,1.3174075581857176,1.379859E7,,2026-11-30 06:30:26
-Airpro Technology India Limited,01-Dec-2026,Rs.99,3600000,27-Nov-2026,2026-12-01 00:00:00,2026-11-27 00:00:00,SME,SME,Active,AIRPRO,,3600000,0.89,3186000,,2026-11-30 06:30:26
+companyName,issueEndDate,issuePrice,issueSize,issueStartDate,orderEndDate,orderStartDate,segment,series,status,symbol,noOfsharesBid,noOfSharesOffered,noOfTime,category,srNo,fetch_timestamp
+Airpro Technology India Limited,01-Dec-2026,Rs.99,3600000,27-Nov-2026,2026-12-01 00:00:00,2026-11-27 00:00:00,SME,SME,Active,AIRPRO,6499200,3600000,1.81,,,2026-12-01 14:34:03
+Matangi Rubber Limited,03-Dec-2026,Rs.163 to Rs.172,5093891,01-Dec-2026,2026-12-03 00:00:00,2026-12-01 00:00:00,Equity,EQ,Active,MATANGI,2.5193808E7,5093891.0,4.945886749441635,Total,,2026-12-01 14:34:03
+A J Packaging Limited,03-Dec-2026,Rs.175 to Rs.180,2160000,01-Dec-2026,2026-12-03 00:00:00,2026-12-01 00:00:00,SME,SME,Active,AJPACK,10043200,2160000,4.65,,,2026-12-01 14:34:03
