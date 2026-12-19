@@ -8,6 +8,37 @@ import { analyzeArticle } from "../services/analysis.service.js";
 //commit from dharm
 const router = Router();
 
+async function getNewsDataFromAvailableApi(publishedAfter) {
+  const apiTokens = [
+    process.env.NEWS_API_1,
+    process.env.NEWS_API_2,
+    process.env.NEWS_API_3,
+    process.env.NEWS_API_4,
+  ];
+
+  for (let i = 0; i < apiTokens.length; i++) {
+    const token = apiTokens[i];
+    if (!token) continue;
+
+    const response = await fetch(
+      `https://api.marketaux.com/v1/news/all?countries=in&filter_entities=true&limit=3&published_after=${publishedAfter}&api_token=${token}`,
+    );
+
+    const data = await response.json();
+
+    if (data?.error?.code === "usage_limit_reached") {
+      console.warn(
+        `NEWS_API_${i + 1} reached usage limit. Trying next token...`,
+      );
+      continue;
+    }
+
+    return data;
+  }
+
+  return { data: [] };
+}
+
 cron.schedule("*/15 * * * *", async () => {
   try {
     console.log("Fetching latest news...");
@@ -21,11 +52,7 @@ cron.schedule("*/15 * * * *", async () => {
       ? new Date(latestNews.published_at).toISOString().slice(0, 19)
       : new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 19);
 
-    const response = await fetch(
-      `https://api.marketaux.com/v1/news/all?countries=in&filter_entities=true&limit=3&published_after=${publishedAfter}&api_token=${process.env.NEWS_API}`,
-    );
-
-    const data = await response.json();
+    const data = await getNewsDataFromAvailableApi(publishedAfter);
 
     if (!data.data || data.data.length === 0) {
       console.log("No new news found.");
