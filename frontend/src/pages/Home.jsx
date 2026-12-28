@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import InfiniteScroll from "react-infinite-scroll-component";
 import { Loader2 } from "lucide-react";
 
-import { getNews, getStocks } from "../services/newsApi";
+import { getNews, getStocks, getIndices } from "../services/newsApi";
 
 import Header from "../components/Header";
 import TickerTape from "../components/TickerTape";
@@ -17,7 +17,11 @@ const Home = () => {
   const [hasMore, setHasMore] = useState(true);
   const [loading, setLoading] = useState(true);
   const [totalNews, setTotalNews] = useState(0);
-  
+  const [niftyPrice, setNiftyPrice] = useState();
+  const [sensexPrice, setSensexPrice] = useState();
+  const [niftyChange, setNiftyChange] = useState();
+  const [sensexChange, setSensexChange] = useState(-1.2);
+
   const [stocks, setStocks] = useState([]);
 
   useEffect(() => {
@@ -27,6 +31,17 @@ const Home = () => {
         if (res && res.success && res.data) {
           setStocks(res.data);
         }
+        const ind = await getIndices();
+        const data2 = ind.data;
+        console.log(data2);
+        const nifty50 = data2.find((i) => i.symbol === "^NSEI");
+        const sensex = data2.find((i) => i.symbol === "^BSESN");
+
+        setNiftyPrice(nifty50?.price);
+        setNiftyChange(nifty50?.changePercent.toFixed(2));
+
+        setSensexPrice(sensex?.price);
+        setSensexChange(sensex?.changePercent.toFixed(2));
       } catch (err) {
         console.error("Failed to fetch stocks for Home:", err);
       }
@@ -43,6 +58,17 @@ const Home = () => {
         setHasMore(data.hasMore);
         setTotalNews(data.totalNews || 0);
         setPage(1);
+        const ind = await getIndices();
+        const data2 = ind.data;
+        console.log(data2);
+        const nifty50 = data2.find((i) => i.symbol === "^NSEI");
+        const sensex = data2.find((i) => i.symbol === "^BSESN");
+
+        setNiftyPrice(nifty50?.price);
+        setNiftyChange(nifty50?.changePercent.toFixed(2));
+
+        setSensexPrice(sensex?.price);
+        setSensexChange(sensex?.changePercent.toFixed(2));
       } catch (err) {
         console.error(err);
       } finally {
@@ -80,28 +106,24 @@ const Home = () => {
       {/* HERO BANNER */}
       <section className="relative border-b border-border-custom grid-bg">
         <div className="mx-auto max-w-[1400px] px-6 py-12 lg:px-10 lg:py-16">
-
           <div className="flex items-end justify-between gap-6">
-
             <div className="max-w-3xl rise-up">
-
               {/* DYNAMIC MARKET STATUS BADGE */}
               <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border-strong bg-bg-1 px-3 py-1 backdrop-blur shadow-sm transition-colors">
-                <span className={`h-1.5 w-1.5 rounded-full transition-colors ${stocks.some(s => s.marketState === "REGULAR") ? "bg-[#0a8c5b] animate-pulse" : "bg-text-3"}`} />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full transition-colors ${stocks.some((s) => s.marketState === "REGULAR") ? "bg-[#0a8c5b] animate-pulse" : "bg-text-3"}`}
+                />
                 <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-text-1 transition-colors">
-                  {stocks.some(s => s.marketState === "REGULAR") ? "Markets Open · Live Coverage" : "Markets Closed"}
+                  {stocks.some((s) => s.marketState === "REGULAR")
+                    ? "Markets Open · Live Coverage"
+                    : "Markets Closed"}
                 </span>
               </div>
 
               <h1 className="font-serif text-5xl headline-tight text-text-0 sm:text-6xl lg:text-[88px] transition-colors">
-
                 The market,
                 <br />
-
-                <span className="italic text-bull">
-                  decoded.
-                </span>
-
+                <span className="italic text-bull">decoded.</span>
               </h1>
 
               <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-text-2 transition-colors">
@@ -109,23 +131,27 @@ const Home = () => {
                 world — earnings, IPOs, macroeconomics, business and finance —
                 all in one place.
               </p>
-
             </div>
 
             <div className="hidden lg:block rise-up min-w-[330px]">
-
               {/* MARKET HEARTBEAT HEADER SNAPSHOT */}
               <div className="mb-4 bg-bg-1 border border-border-strong rounded-xl p-4 shadow-sm flex flex-col gap-3 transition-all duration-300 hover:border-bull/20 relative pb-7">
                 <div className="flex items-center justify-between gap-4">
                   {/* NIFTY 50 */}
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10.5px] font-mono font-bold text-text-3 uppercase tracking-wider">Nifty 50</span>
+                      <span className="text-[10.5px] font-mono font-bold text-text-3 uppercase tracking-wider">
+                        Nifty 50
+                      </span>
                       <span className="inline-flex h-1.5 w-1.5 rounded-full bg-bull animate-pulse" />
                     </div>
                     <div className="flex items-baseline gap-1.5">
-                      <span className="font-serif text-xl font-bold text-text-0">24,320.15</span>
-                      <span className="text-xs font-mono font-bold text-bull">+0.85%</span>
+                      <span className="font-serif text-xl font-bold text-text-0">
+                        {niftyPrice}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-bull">
+                        {niftyChange}
+                      </span>
                     </div>
                   </div>
 
@@ -135,12 +161,18 @@ const Home = () => {
                   {/* SENSEX */}
                   <div className="flex-1 space-y-1 pl-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10.5px] font-mono font-bold text-text-3 uppercase tracking-wider">Sensex</span>
+                      <span className="text-[10.5px] font-mono font-bold text-text-3 uppercase tracking-wider">
+                        Sensex
+                      </span>
                       <span className="inline-flex h-1.5 w-1.5 rounded-full bg-bull animate-pulse" />
                     </div>
                     <div className="flex items-baseline gap-1.5">
-                      <span className="font-serif text-xl font-bold text-text-0">79,802.40</span>
-                      <span className="text-xs font-mono font-bold text-bull">+0.78%</span>
+                      <span className="font-serif text-xl font-bold text-text-0">
+                        {sensexPrice}
+                      </span>
+                      <span className="text-xs font-mono font-bold text-bull">
+                        {sensexChange}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -154,15 +186,12 @@ const Home = () => {
               </div>
 
               <div className="grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-border-strong bg-border-strong shadow-sm transition-colors">
-
                 <div className="bg-bg-1 p-5 transition-colors">
                   <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-3 transition-colors">
                     Stories
                   </div>
 
-                  <div className="mt-2 font-serif text-3xl">
-                    {totalNews}
-                  </div>
+                  <div className="mt-2 font-serif text-3xl">{totalNews}</div>
                 </div>
 
                 <div className="bg-bg-1 p-5 transition-colors">
@@ -170,9 +199,7 @@ const Home = () => {
                     Sources
                   </div>
 
-                  <div className="mt-2 font-serif text-3xl">
-                    24+
-                  </div>
+                  <div className="mt-2 font-serif text-3xl">24+</div>
                 </div>
 
                 <div className="bg-bg-1 p-5 transition-colors">
@@ -180,27 +207,18 @@ const Home = () => {
                     Coverage
                   </div>
 
-                  <div className="mt-2 font-serif text-3xl">
-                    Global
-                  </div>
+                  <div className="mt-2 font-serif text-3xl">Global</div>
                 </div>
-
               </div>
-
             </div>
-
           </div>
-
         </div>
       </section>
 
       <main className="mx-auto max-w-[1400px] px-6 py-10 lg:px-10 lg:py-14">
-
         {heroItems.length > 0 && (
           <div className="mb-12">
-
             <div className="mb-6">
-
               <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-bull transition-colors">
                 ◆ Editor's Pick
               </div>
@@ -208,16 +226,13 @@ const Home = () => {
               <h2 className="mt-1 font-serif text-3xl text-text-0 lg:text-4xl transition-colors">
                 Today's Headlines
               </h2>
-
             </div>
 
             <FeaturedHero items={heroItems} />
-
           </div>
         )}
 
         <div className="mb-8">
-
           <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-bull transition-colors">
             ◆ The Wire
           </div>
@@ -225,13 +240,10 @@ const Home = () => {
           <h2 className="mt-1 font-serif text-3xl text-text-0 lg:text-4xl transition-colors">
             Latest Market News
           </h2>
-
         </div>
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_365px]">
-
           <div>
-
             {loading ? (
               <SkeletonGrid />
             ) : (
@@ -241,58 +253,37 @@ const Home = () => {
                 hasMore={hasMore}
                 loader={
                   <div className="flex items-center justify-center py-10 text-[#6b7280]">
-                    <Loader2
-                      size={16}
-                      className="mr-2 animate-spin"
-                    />
+                    <Loader2 size={16} className="mr-2 animate-spin" />
                     Loading More Stories...
                   </div>
                 }
               >
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
-
                   {restItems.map((item, i) => (
-                    <NewsCard
-                      key={item._id}
-                      news={item}
-                      index={i}
-                    />
+                    <NewsCard key={item._id} news={item} index={i} />
                   ))}
-
                 </div>
               </InfiniteScroll>
             )}
-
           </div>
 
           <MarketPulse initialStocks={stocks} />
-
         </div>
-
       </main>
 
       {/* FOOTER */}
 
       <footer className="border-t border-border-custom bg-bg-2 transition-colors duration-300">
-
         <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 px-6 py-8 lg:flex-row lg:items-center lg:px-10">
-
           <div className="flex items-center gap-3">
-
-            <span className="font-serif text-lg">
-              MarketMind
-            </span>
+            <span className="font-serif text-lg">MarketMind</span>
 
             <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-text-3 transition-colors">
               © {new Date().getFullYear()}
             </span>
-
           </div>
-
         </div>
-
       </footer>
-
     </div>
   );
 };
