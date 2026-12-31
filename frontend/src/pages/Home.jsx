@@ -20,30 +20,34 @@ const Home = () => {
   const [niftyPrice, setNiftyPrice] = useState();
   const [sensexPrice, setSensexPrice] = useState();
   const [niftyChange, setNiftyChange] = useState();
-  const [sensexChange, setSensexChange] = useState(-1.2);
-
+  const [sensexChange, setSensexChange] = useState();
+  const [indicesLoading, setIndicesLoading] = useState(true);
   const [stocks, setStocks] = useState([]);
 
   useEffect(() => {
     const fetchStocksData = async () => {
       try {
         const res = await getStocks();
+
         if (res && res.success && res.data) {
           setStocks(res.data);
         }
+
         const ind = await getIndices();
         const data2 = ind.data;
-        console.log(data2);
+
         const nifty50 = data2.find((i) => i.symbol === "^NSEI");
         const sensex = data2.find((i) => i.symbol === "^BSESN");
 
         setNiftyPrice(nifty50?.price);
-        setNiftyChange(nifty50?.changePercent.toFixed(2));
+        setNiftyChange(nifty50?.changePercent?.toFixed(2));
 
         setSensexPrice(sensex?.price);
-        setSensexChange(sensex?.changePercent.toFixed(2));
+        setSensexChange(sensex?.changePercent?.toFixed(2));
       } catch (err) {
         console.error("Failed to fetch stocks for Home:", err);
+      } finally {
+        setIndicesLoading(false);
       }
     };
     fetchStocksData();
@@ -147,10 +151,35 @@ const Home = () => {
                     </div>
                     <div className="flex items-baseline gap-1.5">
                       <span className="font-serif text-xl font-bold text-text-0">
-                        {niftyPrice}
+                        {indicesLoading ? (
+                          <><span className="text-sm">fetching...</span></>
+                        ) : niftyPrice != null ? (
+                          niftyPrice
+                        ) : (
+                          <span className="text-sm">Failed to fetch</span>
+                        )}
                       </span>
                       <span className="text-xs font-mono font-bold text-bull">
-                        {niftyChange}
+                        {niftyChange != null && (
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                              niftyChange > 0
+                                ? "text-green-700"
+                                : niftyChange < 0
+                                  ? "text-red-700"
+                                  : "text-gray-500"
+                            }`}
+                          >
+                            <span>
+                              {niftyChange > 0
+                                ? "▲"
+                                : niftyChange < 0
+                                  ? "▼"
+                                  : "●"}
+                            </span>
+                            {Math.abs(niftyChange).toFixed(2)}%
+                          </span>
+                        )}
                       </span>
                     </div>
                   </div>
@@ -168,10 +197,38 @@ const Home = () => {
                     </div>
                     <div className="flex items-baseline gap-1.5">
                       <span className="font-serif text-xl font-bold text-text-0">
-                        {sensexPrice}
+                        <span className="font-serif text-xl font-bold text-text-0">
+                          {indicesLoading ? (<><span className="text-sm">fetching...</span></>
+                          ) : sensexPrice != null ? (
+                            sensexPrice
+                          ) : (
+                            <span className="text-sm">
+                              Failed to fetch
+                            </span>
+                          )}
+                        </span>
                       </span>
                       <span className="text-xs font-mono font-bold text-bull">
-                        {sensexChange}
+                        {sensexChange != null && (
+                          <span
+                            className={`inline-flex items-center gap-1 text-xs font-semibold ${
+                              sensexChange > 0
+                                ? "text-green-700"
+                                : sensexChange < 0
+                                  ? "text-red-700"
+                                  : "text-gray-500"
+                            }`}
+                          >
+                            <span className="text-xs">
+                              {sensexChange > 0
+                                ? "▲"
+                                : sensexChange < 0
+                                  ? "▼"
+                                  : "●"}
+                            </span>
+                            {Math.abs(sensexChange).toFixed(2)}%
+                          </span>
+                        )}
                       </span>
                     </div>
                   </div>
